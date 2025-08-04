@@ -68,17 +68,17 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Iterable<BookDto> findBooksByAuthor(String authorName) {
-        return bookRepository.findByAuthorsAuthorNameIgnoreCase(authorName)
+        Author author = authorRepository.findById(authorName).orElseThrow(NotFoundException::new);
+        return author.getBooks().stream()
                 .map(b -> modelMapper.map(b, BookDto.class))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Iterable<BookDto> findBooksByPublisher(String publisherName) {
-        return bookRepository.findByPublisherPublisherNameIgnoreCase(publisherName)
+        Publisher publisher = publisherRepository.findById(publisherName).orElseThrow(NotFoundException::new);
+        return publisher.getBooks().stream()
                 .map(b -> modelMapper.map(b, BookDto.class))
                 .toList();
     }
@@ -92,30 +92,17 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Iterable<String> findPublishersByAuthor(String authorName) {
-        return publisherRepository.findPublisherByAuthor(authorName);
-
+        return publisherRepository.findDistinctByBooksAuthorsAuthorNameIgnoreCase(authorName)
+                .map(p -> p.getPublisherName())
+                .toList();
     }
 
     @Override
     @Transactional
     public AuthorDto removeAuthor(String authorName) {
         Author author = authorRepository.findById(authorName).orElseThrow(NotFoundException::new);
-//        bookRepository.findByAuthorsAuthorNameIgnoreCase(authorName)
-//                        .forEach(b -> bookRepository.delete(b));
-
-        bookRepository.deleteByAuthorsAuthorNameIgnoreCase(authorName);
-
-
-//        bookRepository.findByAuthorsAuthorNameIgnoreCase(authorName)
-//                .forEach(b -> {
-//                    b.getAuthors().remove(author);
-//                    if(b.getAuthors().isEmpty()){
-//                        bookRepository.delete(b);
-//                    } else {
-//                    bookRepository.save(b);}
-//                });
-
         authorRepository.deleteById(authorName);
         return modelMapper.map(author, AuthorDto.class);
     }
