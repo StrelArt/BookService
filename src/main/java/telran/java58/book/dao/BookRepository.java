@@ -8,11 +8,13 @@ import telran.java58.book.model.Publisher;
 import java.util.stream.Stream;
 
 public interface BookRepository extends JpaRepository<Book, String> {
-    boolean existsByAuthorsContaining(Author author);
+//    boolean existsByAuthorsContaining(Author author);
+//
+//    boolean existsByPublisher(Publisher publisher);
 
-    boolean existsByPublisher(Publisher publisher);
+    Stream<Book> findByAuthorsAuthorNameIgnoreCase(String authorName);
 
-    Stream<Book> findByAuthorsAuthorNameContainingIgnoreCase(String authorName);
+    Stream<Book> findByPublisherPublisherNameIgnoreCase(String publisherName);
 
-    Stream<Book> findByPublisherPublisherNameContainingIgnoreCase(String publisherName);
+    void deleteByAuthorsAuthorNameIgnoreCase(String authorName);
 }
