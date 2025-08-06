@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 05-alter-books-authors-fk-author
+      author: artem
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: books_authors
+            constraintName: fk_books_authors_author
+        - addForeignKeyConstraint:
+            baseTableName: books_authors
+            baseColumnNames: author_name
+            constraintName: fk_books_authors_author_cascade
+            referencedTableName: authors
+            referencedColumnNames: author_name
+            onDelete: CASCADE

@@ -30,7 +30,7 @@ public class BookServiceImpl implements BookService {
     @Override
     @Transactional
     public void addBook(BookDto bookDto) {
-        if(bookRepository.existsById(bookDto.getIsbn())){
+        if (bookRepository.existsById(bookDto.getIsbn())) {
             throw new EntityExistsException();
         }
         // Publisher
@@ -103,7 +103,8 @@ public class BookServiceImpl implements BookService {
     @Transactional
     public AuthorDto removeAuthor(String authorName) {
         Author author = authorRepository.findById(authorName).orElseThrow(NotFoundException::new);
-        authorRepository.deleteById(authorName);
+        author.getBooks().forEach(b -> b.getAuthors().remove(author));
+        authorRepository.delete(author);
         return modelMapper.map(author, AuthorDto.class);
     }
 }
